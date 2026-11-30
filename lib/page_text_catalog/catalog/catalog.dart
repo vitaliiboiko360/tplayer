@@ -45,28 +45,30 @@ class CatalogState extends State<Catalog> {
     } else {
       isDown = false;
     }
-    _controller.position.correctPixels(_prevPixels);
-    final double newPixels = (230 * _scrollStep).toDouble();
-    if (isDown) {
-      _controller.position.animateTo(
-        _prevPixels + newPixels,
-        duration: Duration(seconds: 1),
-        curve: Curves.easeOut,
-      );
 
-      setState(() {
-        _prevPixels = _prevPixels + newPixels;
-      });
+    final double newPixels = (230 * _scrollStep).toDouble();
+    double scrollTo = 0;
+    if (isDown) {
+      // _controller.position.animateTo(
+      //   _prevPixels + newPixels,
+      //   duration: Duration(seconds: 1),
+      //   curve: Curves.easeOut,
+      // );
+      scrollTo = (pixels + 120);
+      print('isDown');
     } else {
-      _controller.position.animateTo(
-        max(0, _prevPixels - newPixels),
-        duration: Duration(seconds: 1),
-        curve: Curves.easeOut,
-      );
-      setState(() {
-        _prevPixels = max(0, _prevPixels - newPixels);
-      });
+      // _controller.position.animateTo(
+      //   max(0, _prevPixels - newPixels),
+      //   duration: Duration(seconds: 1),
+      //   curve: Curves.easeOut,
+      // );
+      scrollTo = pixels - 120;
+      print('isUp');
     }
+    _controller.position.correctPixels(scrollTo);
+    setState(() {
+      _prevPixels = scrollTo;
+    });
 
     // bool first = true;
     // for (int i = 0; i < _keys.length; i++) {
