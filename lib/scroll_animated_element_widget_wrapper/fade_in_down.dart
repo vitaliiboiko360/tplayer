@@ -38,7 +38,7 @@ class _FadeInDownState extends State<FadeInDown>
 
   /// Used to maintain the state of the widget, mainly to maintain the widget state when scrolling
   @override
-  bool get wantKeepAlive => _isInView;
+  bool get wantKeepAlive => false;
 
   @override
   void initState() {
@@ -104,7 +104,7 @@ class _FadeInDownState extends State<FadeInDown>
     final delay = info.direction == ScrollDirection.reverse
         ? Duration.zero
         : widget.config.delay ?? Duration.zero;
-    print('scroll direciton = ${info.direction}');
+    // print('scroll direciton = ${info.direction}');
 
     if (delay > Duration.zero) {
       Future.delayed(delay, _runAmination);
