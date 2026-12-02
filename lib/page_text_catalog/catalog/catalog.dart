@@ -2,9 +2,12 @@ import 'dart:math';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tplayer/data/domain_models/text_title.dart';
 import 'package:tplayer/page_text_catalog/text_title_tile/text_title_tile.dart';
+import 'package:tplayer/scroll_animated_element_widget_wrapper/base_animation_config.dart';
+import 'package:tplayer/scroll_animated_element_widget_wrapper/fade_in_down.dart';
 import 'package:tplayer/state_bloc/page_text_catalog_list_texts.dart';
 
 extension ListAddAndReturn<T> on List<T> {
@@ -47,28 +50,33 @@ class CatalogState extends State<Catalog> {
     }
 
     final double newPixels = (230 * _scrollStep).toDouble();
+    GlobalKey nextKey;
+    int nextIndex;
     double scrollTo = 0;
-    if (isDown) {
-      // _controller.position.animateTo(
-      //   _prevPixels + newPixels,
-      //   duration: Duration(seconds: 1),
-      //   curve: Curves.easeOut,
-      // );
-      scrollTo = (pixels + 120);
+    if (_controller.position.userScrollDirection == ScrollDirection.reverse) {
+      nextIndex = min((_prevIndex + _scrollStep), _keys.length - 1);
+      nextKey = _keys[nextIndex];
+      // scrollTo = (pixels + 120);
       print('isDown');
     } else {
-      // _controller.position.animateTo(
-      //   max(0, _prevPixels - newPixels),
-      //   duration: Duration(seconds: 1),
-      //   curve: Curves.easeOut,
-      // );
-      scrollTo = pixels - 120;
+      nextIndex = max((_prevIndex - _scrollStep), 0);
+      nextKey = _keys[nextIndex];
+      // scrollTo = pixels - 120;
       print('isUp');
     }
+    final RenderBox? renderBox =
+        nextKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+    scrollTo = renderBox.localToGlobal(Offset.zero).dy + 60;
     _controller.position.correctPixels(scrollTo);
-    setState(() {
-      _prevPixels = scrollTo;
-    });
+    print(
+      'minScrollExtent=${_controller.position.minScrollExtent}  maxScrollExtent=${_controller.position.maxScrollExtent} atEdge=${_controller.position.atEdge}',
+    );
+    _prevIndex = nextIndex;
+    _prevPixels = scrollTo;
+    // _controller.position.correctPixels(scrollTo);
+    // setState(() {
+    // });
 
     // bool first = true;
     // for (int i = 0; i < _keys.length; i++) {
@@ -106,13 +114,19 @@ class CatalogState extends State<Catalog> {
         _keys = List<GlobalKey>.empty(growable: true);
         return ListView(
           controller: _controller,
+          physics: SlowScrollPhysics(speedFactor: 2.0),
           children: listTextTitleDataModels
               .mapIndexed(
                 (i, e) => Center(
-                  child: TextTitleTile(
-                    key: _keys.addAndReturn(GlobalKey()),
-                    e.title,
-                    true,
+                  child: FadeInDown(
+                    config: BaseAnimationConfig(
+                      repeat: true,
+                      child: TextTitleTile(
+                        key: _keys.addAndReturn(GlobalKey()),
+                        e.title,
+                        i == 0 ? true : false,
+                      ),
+                    ),
                   ),
                 ),
               )
@@ -120,5 +134,25 @@ class CatalogState extends State<Catalog> {
         );
       },
     );
+  }
+}
+
+class SlowScrollPhysics extends ClampingScrollPhysics {
+  final double speedFactor;
+
+  const SlowScrollPhysics({this.speedFactor = 0.5, super.parent});
+
+  @override
+  SlowScrollPhysics applyTo(ScrollPhysics? ancestor) {
+    return SlowScrollPhysics(
+      speedFactor: speedFactor,
+      parent: buildParent(ancestor),
+    );
+  }
+
+  @override
+  double applyPhysicsToUserOffset(ScrollMetrics position, double offset) {
+    // Multiplying by a factor < 1.0 makes dragging feel heavier/slower
+    return super.applyPhysicsToUserOffset(position, offset * speedFactor);
   }
 }
