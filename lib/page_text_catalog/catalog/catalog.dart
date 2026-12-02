@@ -24,10 +24,11 @@ class Catalog extends StatefulWidget {
 
 class CatalogState extends State<Catalog> {
   late final ScrollController _controller;
-  late List<GlobalKey> _keys;
+  late List<Widget> _widgets = List<Widget>.empty(growable: true);
+  late List<GlobalKey> _keys = List<GlobalKey>.empty(growable: true);
   double _prevPixels = 0;
   int _prevIndex = 0;
-  final int _scrollStep = 3;
+  final int _scrollStep = 1;
 
   @override
   void initState() {
@@ -37,6 +38,30 @@ class CatalogState extends State<Catalog> {
   }
 
   void _onScroll() {
+    for (int i = 0; i < _keys.length; i++) {
+      final key = _keys[i];
+      final RenderBox? renderBox =
+          key.currentContext?.findRenderObject() as RenderBox?;
+      if (renderBox == null) continue;
+      double topVisible = renderBox.localToGlobal(Offset.zero).dy;
+      if (topVisible > 60) {
+        if (_controller.position.userScrollDirection ==
+            ScrollDirection.reverse) {
+          _controller.position.correctPixels(
+            _controller.position.pixels + (topVisible + 50),
+          );
+        } else {
+          // _controller.position.correctPixels(
+          //   _controller.position.pixels - (topVisible + 50),
+          // );
+        }
+
+        break;
+      }
+    }
+
+    return;
+    print('\n------------------------------------------');
     print('pixels = ${_controller.position.pixels}');
     final pixels = _controller.position.pixels;
     final diffPixels = pixels - _prevPixels;
@@ -48,6 +73,7 @@ class CatalogState extends State<Catalog> {
     } else {
       isDown = false;
     }
+    _controller.position.correctPixels(0);
 
     final double newPixels = (230 * _scrollStep).toDouble();
     GlobalKey nextKey;
@@ -55,28 +81,39 @@ class CatalogState extends State<Catalog> {
     double scrollTo = 0;
     if (_controller.position.userScrollDirection == ScrollDirection.reverse) {
       nextIndex = min((_prevIndex + _scrollStep), _keys.length - 1);
-      nextKey = _keys[nextIndex];
+
       // scrollTo = (pixels + 120);
       print('isDown');
     } else {
       nextIndex = max((_prevIndex - _scrollStep), 0);
-      nextKey = _keys[nextIndex];
       // scrollTo = pixels - 120;
       print('isUp');
     }
+    nextKey = _keys[nextIndex];
+    print('_keys.lenght = ${_keys.length}');
+    print('prevIndex = $_prevIndex');
+    print('nexIndex $nextIndex');
     final RenderBox? renderBox =
         nextKey.currentContext?.findRenderObject() as RenderBox?;
-    if (renderBox == null) return;
-    scrollTo = renderBox.localToGlobal(Offset.zero).dy + 60;
-    _controller.position.correctPixels(scrollTo);
+    if (renderBox == null) {
+      print('BADDDDDDD KEY ++++__++++++____++++++ nextIndex ${nextIndex}');
+      return;
+    }
+
+    scrollTo = (230 * (_prevIndex - nextIndex).abs()) + 60;
+    print('scrollTo = ${scrollTo}');
+    _controller.position.correctPixels(
+      scrollTo,
+      // duration: Duration(milliseconds: 300),
+      // curve: Curves.easeOut,
+    );
     print(
       'minScrollExtent=${_controller.position.minScrollExtent}  maxScrollExtent=${_controller.position.maxScrollExtent} atEdge=${_controller.position.atEdge}',
     );
     _prevIndex = nextIndex;
     _prevPixels = scrollTo;
     // _controller.position.correctPixels(scrollTo);
-    // setState(() {
-    // });
+    setState(() {});
 
     // bool first = true;
     // for (int i = 0; i < _keys.length; i++) {
@@ -112,25 +149,32 @@ class CatalogState extends State<Catalog> {
     return BlocBuilder<PageTextCatalogListTextsModel, List<TextTitleDataModel>>(
       builder: (BuildContext context, listTextTitleDataModels) {
         _keys = List<GlobalKey>.empty(growable: true);
-        return ListView(
-          controller: _controller,
-          physics: SlowScrollPhysics(speedFactor: 2.0),
-          children: listTextTitleDataModels
-              .mapIndexed(
-                (i, e) => Center(
-                  child: FadeInDown(
-                    config: BaseAnimationConfig(
-                      repeat: true,
-                      child: TextTitleTile(
-                        key: _keys.addAndReturn(GlobalKey()),
-                        e.title,
-                        i == 0 ? true : false,
-                      ),
+        _widgets = listTextTitleDataModels
+            .mapIndexed(
+              (i, e) => Center(
+                child: FadeInDown(
+                  config: BaseAnimationConfig(
+                    repeat: true,
+                    child: TextTitleTile(
+                      key: _keys.addAndReturn(GlobalKey()),
+                      e.title,
+                      i == 0,
                     ),
                   ),
                 ),
-              )
-              .toList(),
+              ),
+            )
+            .toList();
+        return ListView.custom(
+          controller: _controller,
+          // physics: SlowScrollPhysics(speedFactor: 2.0),
+          childrenDelegate: SliverChildBuilderDelegate((
+            BuildContext context,
+            int index,
+          ) {
+            if (index >= _widgets.length) return null;
+            return _widgets[index];
+          }),
         );
       },
     );
