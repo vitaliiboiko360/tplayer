@@ -47,6 +47,7 @@ class CatalogState extends State<Catalog> {
       if (topVisible > 60) {
         if (_controller.position.userScrollDirection ==
             ScrollDirection.reverse) {
+          if (_controller.position.atEdge) return;
           _controller.position.correctPixels(
             _controller.position.pixels + (topVisible + 50),
           );
