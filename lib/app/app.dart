@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tplayer/app/details_screen.dart';
 import 'package:tplayer/data/repositories/content_repository.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tplayer/page_home/home_buttons.dart';
 import 'package:tplayer/page_home/home_slider.dart';
 import 'package:tplayer/logo/logo_holder.dart';

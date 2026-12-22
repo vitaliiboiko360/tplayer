@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tplayer/logo/long_shadow_text_effect.dart';
 
 class LogoHolder extends StatelessWidget {

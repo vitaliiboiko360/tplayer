@@ -1,12 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tplayer/app/app.dart';
-import 'package:flutter_web_plugins/url_strategy.dart';
-
 import 'dart:ui';
 
-import 'package:tplayer/data/repositories/content_repository.dart';
-import 'package:tplayer/data/services/content_client.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:tplayer/app/app.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 
 void main() {
   setUrlStrategy(PathUrlStrategy());

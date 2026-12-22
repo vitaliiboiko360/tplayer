@@ -2,8 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tplayer/data/domain_models/text_line.dart';
 import 'package:tplayer/data/domain_models/text_title.dart';
 import 'package:tplayer/data/test_data.dart';

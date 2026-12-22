@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dotlottie_flutter/dotlottie_flutter.dart';
 
 class SlideAnime extends StatefulWidget {
