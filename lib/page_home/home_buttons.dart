@@ -12,25 +12,25 @@ class HomeButtons extends StatelessWidget {
         mainAxisSize: .min,
         children: [
           SizedBox(height: 30),
-          Align(alignment: Alignment(-0.1, .0), child: OneLineButton()),
+          Align(alignment: Alignment(-0.1, .0), child: CustomButton()),
           SizedBox(height: 15),
           CustomButton(),
           SizedBox(height: 15),
-          ShortStoriesButton(),
+          CustomButton(),
           SizedBox(height: 15),
-          WordByWordButton(),
+          CustomButton(),
           SizedBox(height: 15),
-          Align(alignment: Alignment(-0.1, .0), child: OneLineButton()),
+          Align(alignment: Alignment(-0.1, .0), child: CustomButton()),
           SizedBox(height: 15),
-          ShortStoriesButton(),
+          CustomButton(),
           SizedBox(height: 15),
-          WordByWordButton(),
+          CustomButton(),
           SizedBox(height: 15),
-          Align(alignment: Alignment(-0.1, .0), child: OneLineButton()),
+          Align(alignment: Alignment(-0.1, .0), child: CustomButton()),
           SizedBox(height: 15),
-          ShortStoriesButton(),
+          CustomButton(),
           SizedBox(height: 15),
-          WordByWordButton(),
+          CustomButton(),
         ],
       ),
     );
@@ -134,6 +134,65 @@ class _CustomButtonState extends State<CustomButton> {
           ),
         ),
         // style: ButtonStyle(fixedSize: WidgetStatePropertyAll(Size(220, 180))),
+      ),
+    );
+  }
+}
+
+class AnimatedHButton extends StatefulWidget {
+  AnimatedHButton(this.child);
+  Widget child;
+  @override
+  State<AnimatedHButton> createState() => _AnimatedHButtonState();
+}
+
+class _AnimatedHButtonState extends State<AnimatedHButton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController = AnimationController(
+    duration: Duration(seconds: 2),
+    vsync: this,
+  )..repeat(reverse: true);
+
+  late final Animation<AlignmentGeometry> _alignTransition =
+      Tween<AlignmentGeometry>(
+        begin: Alignment(.0, .0),
+        end: Alignment(.5, .0),
+      ).animate(_animationController);
+
+  late final Animation<double> _sizeTransition = Tween<double>(
+    begin: 1.0,
+    end: 0.9,
+  ).animate(_animationController);
+
+  late final Animation<double> _fadeTransition = Tween<double>(
+    begin: 1.0,
+    end: 0.9,
+  ).animate(_animationController);
+
+  late final Animation<double> _scaleTransition = Tween<double>(
+    begin: 1.0,
+    end: 0.9,
+  ).animate(_animationController);
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScaleTransition(
+      scale: _scaleTransition,
+      child: SizeTransition(
+        sizeFactor: _sizeTransition,
+        child: FadeTransition(
+          opacity: _fadeTransition,
+          child: AlignTransition(
+            alignment: _alignTransition,
+            child: widget.child,
+          ),
+        ),
       ),
     );
   }
