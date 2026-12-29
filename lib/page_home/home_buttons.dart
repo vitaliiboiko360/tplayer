@@ -14,7 +14,7 @@ class HomeButtons extends StatelessWidget {
           SizedBox(height: 30),
           Align(alignment: Alignment(-0.1, .0), child: CustomButton()),
           SizedBox(height: 15),
-          CustomButton(),
+          AnimatedHButton(CustomButton()),
           SizedBox(height: 15),
           CustomButton(),
           SizedBox(height: 15),
@@ -149,29 +149,29 @@ class AnimatedHButton extends StatefulWidget {
 class _AnimatedHButtonState extends State<AnimatedHButton>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController = AnimationController(
-    duration: Duration(seconds: 2),
+    duration: Duration(seconds: 1),
     vsync: this,
   )..repeat(reverse: true);
 
   late final Animation<AlignmentGeometry> _alignTransition =
       Tween<AlignmentGeometry>(
         begin: Alignment(.0, .0),
-        end: Alignment(.5, .0),
-      ).animate(_animationController);
-
-  late final Animation<double> _sizeTransition = Tween<double>(
-    begin: 1.0,
-    end: 0.9,
-  ).animate(_animationController);
+        end: Alignment(.1, .0),
+      ).animate(
+        CurvedAnimation(
+          parent: _animationController,
+          curve: Curves.fastOutSlowIn,
+        ),
+      );
 
   late final Animation<double> _fadeTransition = Tween<double>(
     begin: 1.0,
-    end: 0.9,
+    end: 0.8,
   ).animate(_animationController);
 
   late final Animation<double> _scaleTransition = Tween<double>(
     begin: 1.0,
-    end: 0.9,
+    end: 0.8,
   ).animate(_animationController);
 
   @override
@@ -184,14 +184,11 @@ class _AnimatedHButtonState extends State<AnimatedHButton>
   Widget build(BuildContext context) {
     return ScaleTransition(
       scale: _scaleTransition,
-      child: SizeTransition(
-        sizeFactor: _sizeTransition,
-        child: FadeTransition(
-          opacity: _fadeTransition,
-          child: AlignTransition(
-            alignment: _alignTransition,
-            child: widget.child,
-          ),
+      child: FadeTransition(
+        opacity: _fadeTransition,
+        child: AlignTransition(
+          alignment: _alignTransition,
+          child: widget.child,
         ),
       ),
     );
