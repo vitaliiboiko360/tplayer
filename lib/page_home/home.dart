@@ -20,6 +20,7 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
+          mainAxisSize: .min,
           children: [
             SizedBox(height: 10),
             LogoHolder(),
