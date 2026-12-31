@@ -149,30 +149,57 @@ class AnimatedHButton extends StatefulWidget {
 class _AnimatedHButtonState extends State<AnimatedHButton>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController = AnimationController(
-    duration: Duration(seconds: 1),
+    duration: Duration(seconds: 8),
     vsync: this,
   )..repeat(reverse: true);
 
   late final Animation<AlignmentGeometry> _alignTransition =
-      Tween<AlignmentGeometry>(
-        begin: Alignment(.0, .0),
-        end: Alignment(.1, .0),
-      ).animate(
-        CurvedAnimation(
-          parent: _animationController,
-          curve: Curves.fastOutSlowIn,
+      TweenSequence<AlignmentGeometry>(<TweenSequenceItem<AlignmentGeometry>>[
+        TweenSequenceItem(
+          tween: Tween<AlignmentGeometry>(
+            begin: Alignment(.0, .0),
+            end: Alignment(.01, .0),
+          ).chain(CurveTween(curve: Curves.easeOut)),
+          weight: 25.0,
         ),
-      );
+        TweenSequenceItem(
+          tween: Tween<AlignmentGeometry>(
+            begin: Alignment(.01, .0),
+            end: Alignment(.0, .0),
+          ).chain(CurveTween(curve: Curves.easeInCirc)),
+          weight: 25.0,
+        ),
+        TweenSequenceItem(
+          tween: Tween<AlignmentGeometry>(
+            begin: Alignment(.0, .0),
+            end: Alignment(-.01, .0),
+          ).chain(CurveTween(curve: Curves.easeOut)),
+          weight: 25.0,
+        ),
+        TweenSequenceItem(
+          tween: Tween<AlignmentGeometry>(
+            begin: Alignment(-.01, .0),
+            end: Alignment(.0, .0),
+          ).chain(CurveTween(curve: Curves.easeIn)),
+          weight: 25.0,
+        ),
+      ]).animate(_animationController);
 
-  late final Animation<double> _fadeTransition = Tween<double>(
-    begin: 1.0,
-    end: 0.8,
-  ).animate(_animationController);
+  late final Animation<double> _fadeTransition = getAnimation(
+    _animationController,
+    1.0,
+    0.98,
+    0.98,
+    0.95,
+  );
 
-  late final Animation<double> _scaleTransition = Tween<double>(
-    begin: 1.0,
-    end: 0.8,
-  ).animate(_animationController);
+  late final Animation<double> _scaleTransition = getAnimation(
+    _animationController,
+    1.0,
+    0.98,
+    0.98,
+    0.95,
+  );
 
   @override
   void dispose() {
@@ -503,3 +530,40 @@ class WordByWordButton extends StatelessWidget {
 
 const svgIconLeaf =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#1f1f1f"><path d="M11,21V13.02q-1.6,0-3.07-0.61t-2.6-1.74T3.6,8.07T3,5V3H5Q6.58,3 8.05,3.61t2.6,1.74q0.78,0.78 1.29,1.7q0.51,0.92 0.79,1.97Q12.85,8.85 13,8.69q0.15-0.16 0.33-0.34q1.13-1.13 2.6-1.74T19,6h2V8q0,1.6-0.61,3.07t-1.74,2.6T16.06,15.4T13,16v5H11Zm0-10q0-1.2-0.46-2.29Q10.08,7.63 9.23,6.77Q8.38,5.93 7.29,5.46T5,5Q5,6.2 5.45,7.3t1.3,1.95t1.95,1.3T11,11Zm2,3q1.2,0 2.29-0.45t1.94-1.3t1.31-1.95T19,8q-1.2,0-2.3,0.46T14.75,9.77q-0.85,0.85-1.3,1.94T13,14Zm0,0Zm-2-3Z"/></svg>';
+
+Animation<T> getAnimation<T>(
+  Animation<double> animationController,
+  T frontCenter,
+  T left,
+  T right,
+  T backCenter,
+) => TweenSequence<T>(<TweenSequenceItem<T>>[
+  TweenSequenceItem(
+    tween: Tween<T>(
+      begin: frontCenter,
+      end: right,
+    ).chain(CurveTween(curve: Curves.linear)),
+    weight: 25.0,
+  ),
+  TweenSequenceItem(
+    tween: Tween<T>(
+      begin: right,
+      end: backCenter,
+    ).chain(CurveTween(curve: Curves.linear)),
+    weight: 25.0,
+  ),
+  TweenSequenceItem(
+    tween: Tween<T>(
+      begin: backCenter,
+      end: right,
+    ).chain(CurveTween(curve: Curves.linear)),
+    weight: 25.0,
+  ),
+  TweenSequenceItem(
+    tween: Tween<T>(
+      begin: right,
+      end: frontCenter,
+    ).chain(CurveTween(curve: Curves.linear)),
+    weight: 25.0,
+  ),
+]).animate(animationController);
