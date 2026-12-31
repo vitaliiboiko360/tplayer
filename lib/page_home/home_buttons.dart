@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg_provider/flutter_svg_provider.dart';
 import 'package:tplayer/router/router.dart';
@@ -12,25 +14,44 @@ class HomeButtons extends StatelessWidget {
         mainAxisSize: .min,
         children: [
           SizedBox(height: 30),
-          Align(alignment: Alignment(-0.1, .0), child: CustomButton()),
+          AnimatedHButton(CustomButton()),
           SizedBox(height: 15),
           AnimatedHButton(CustomButton()),
           SizedBox(height: 15),
-          CustomButton(),
+          AnimatedHButton(CustomButton()),
           SizedBox(height: 15),
-          CustomButton(),
+          AnimatedHButton(CustomButton()),
           SizedBox(height: 15),
-          Align(alignment: Alignment(-0.1, .0), child: CustomButton()),
+          AnimatedHButton(CustomButton()),
           SizedBox(height: 15),
-          CustomButton(),
+          AnimatedHButton(CustomButton()),
           SizedBox(height: 15),
-          CustomButton(),
+          AnimatedHButton(CustomButton()),
           SizedBox(height: 15),
-          Align(alignment: Alignment(-0.1, .0), child: CustomButton()),
+          AnimatedHButton(CustomButton()),
           SizedBox(height: 15),
-          CustomButton(),
+          AnimatedHButton(CustomButton()),
           SizedBox(height: 15),
-          CustomButton(),
+          AnimatedHButton(CustomButton()),
+          SizedBox(height: 15),
+          AnimatedHButton(CustomButton()),
+          SizedBox(height: 15),
+          AnimatedHButton(CustomButton()),
+          SizedBox(height: 15),
+          AnimatedHButton(CustomButton()),
+          SizedBox(height: 15),
+          AnimatedHButton(CustomButton()),
+          SizedBox(height: 15),
+          AnimatedHButton(CustomButton()),
+          SizedBox(height: 15),
+          AnimatedHButton(CustomButton()),
+          SizedBox(height: 15),
+          AnimatedHButton(CustomButton()),
+          SizedBox(height: 15),
+          AnimatedHButton(CustomButton()),
+          SizedBox(height: 15),
+          AnimatedHButton(CustomButton()),
+          SizedBox(height: 15),
         ],
       ),
     );
@@ -149,9 +170,9 @@ class AnimatedHButton extends StatefulWidget {
 class _AnimatedHButtonState extends State<AnimatedHButton>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController = AnimationController(
-    duration: Duration(seconds: 8),
+    duration: Duration(seconds: Random().nextInt(3) + 7),
     vsync: this,
-  )..repeat(reverse: true);
+  );
 
   late final Animation<AlignmentGeometry> _alignTransition =
       TweenSequence<AlignmentGeometry>(<TweenSequenceItem<AlignmentGeometry>>[
@@ -200,6 +221,13 @@ class _AnimatedHButtonState extends State<AnimatedHButton>
     0.98,
     0.95,
   );
+
+  @override
+  void initState() {
+    Future.delayed(Duration(milliseconds: Random().nextInt(1000)), () {});
+    _animationController.value = Random().nextDouble();
+    super.initState();
+  }
 
   @override
   void dispose() {
